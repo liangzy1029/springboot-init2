@@ -1,0 +1,5 @@
+# knife4j 配置
+knife4j:
+  enable: false
+  # 是否开启生产环境屏蔽
+  production: false
