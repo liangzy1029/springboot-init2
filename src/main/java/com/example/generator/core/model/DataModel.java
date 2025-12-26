@@ -29,11 +29,11 @@ public class DataModel implements Serializable, Cloneable {
 
     private List<Field> addFieldList;
 
-    private List<Field> updatefieldList;
+    private List<Field> updateFieldList;
 
-    private List<Field> queryfieldList;
+    private List<Field> queryFieldList;
 
-    private List<Field> vofieldList;
+    private List<Field> voFieldList;
 
     private Set<String> importPackageList;
 

@@ -9,16 +9,16 @@ import java.nio.file.Paths;
 @AllArgsConstructor
 public enum TemplatePathEnum {
 
-    CONTROLLER(Paths.get(System.getProperty("user.dir"), "code_templates", "controller", "templateController.java.ftl").toString()),
-    SERVICE(Paths.get(System.getProperty("user.dir"), "code_templates", "service", "templateService.java.ftl").toString()),
-    SERVICE_IMPL(Paths.get(System.getProperty("user.dir"), "code_templates", "service", "templateServiceImpl.java.ftl").toString()),
-    MAPPER(Paths.get(System.getProperty("user.dir"), "code_templates", "mapper", "templateMapper.java.ftl").toString()),
-    MAPPER_XML(Paths.get(System.getProperty("user.dir"), "code_templates", "mapper", "templateMapper.xml.ftl").toString()),
-    ENTITY(Paths.get(System.getProperty("user.dir"), "code_templates", "model/entity", "template.java.ftl").toString()),
-    ADD_DTO(Paths.get(System.getProperty("user.dir"), "code_templates", "model/dto", "templateAddRequest.java.ftl").toString()),
-    UPDATE_DTO(Paths.get(System.getProperty("user.dir"), "code_templates", "model/dto", "templateUpdateRequest.java.ftl").toString()),
-    QUERY_DTO(Paths.get(System.getProperty("user.dir"), "code_templates", "model/dto", "templateQueryRequest.java.ftl").toString()),
-    VO(Paths.get(System.getProperty("user.dir"), "code_templates", "model/vo", "templateVO.java.ftl").toString());
+    CONTROLLER(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "controller", "templateController.java.txt").toString()),
+    SERVICE(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "service", "templateService.java.txt").toString()),
+    SERVICE_IMPL(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "service", "templateServiceImpl.java.txt").toString()),
+    MAPPER(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "mapper", "templateMapper.java.txt").toString()),
+    MAPPER_XML(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "mapper", "templateMapper.xml.txt").toString()),
+    ENTITY(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "model/entity", "template.java.txt").toString()),
+    ADD_DTO(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "model/dto", "templateAddRequest.java.txt").toString()),
+    UPDATE_DTO(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "model/dto", "templateUpdateRequest.java.txt").toString()),
+    QUERY_DTO(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "model/dto", "templateQueryRequest.java.txt").toString()),
+    VO(Paths.get(System.getProperty("user.dir"), "code-generator-templates", "model/vo", "templateVO.java.txt").toString());
 
     private final String path;
 }

@@ -5,8 +5,8 @@ import ${entityPackage}.${className};
 import org.apache.ibatis.annotations.Mapper;
 
 /**
-* ${classComment}数据库操作
-*/
+ * ${classComment}数据库操作
+ */
 @Mapper
 public interface ${className}Mapper extends BaseMapper<${className}> {
 

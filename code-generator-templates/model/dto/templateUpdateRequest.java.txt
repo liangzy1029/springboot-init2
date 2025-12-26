@@ -1,18 +1,18 @@
-package ${voPackage};
+package ${dtoPackage};
 
 import lombok.Data;
 
 import java.io.Serializable;
 <#list importPackageList as importPackage>import ${importPackage};${"\n"}</#list>
 ${"/**"}
-${" * ${classComment}视图"}
+${" * 更新${classComment}请求"}
 ${" */"}
 @Data
-public class ${className}VO implements Serializable {
+public class ${className}UpdateRequest implements Serializable {
 
 ${"\tprivate static final long serialVersionUID = 1L;"}
 
-<#list vofieldList as field>
+<#list updateFieldList as field>
     ${"/**"}
     ${" * ${field.comment}"}
     ${" */"}

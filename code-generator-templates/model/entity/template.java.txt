@@ -6,7 +6,7 @@ import lombok.Data;
 import java.io.Serializable;
 <#list importPackageList as importPackage>import ${importPackage};${"\n"}</#list>
 ${"/**"}
-${" * ${classComment}视图"}
+${" * ${classComment}"}
 ${" */"}
 @Data
 @TableName(value = "${tableName}")
@@ -20,10 +20,10 @@ ${"\tprivate static final long serialVersionUID = 1L;"}
     ${" * ${field.comment}"}
     ${" */"}
     <#if field.primaryKey!false>
-        @TableId(value = "${field.columnName}", type = IdType.ASSIGN_ID)
+    @TableId(value = "${field.columnName}", type = IdType.ASSIGN_ID)
     </#if>
     <#if field.logic!false>
-        @TableLogic
+    @TableLogic
     </#if>
     private ${field.javaType} ${field.name};
 

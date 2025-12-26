@@ -2,10 +2,10 @@ package com.example.generator;
 
 import cn.hutool.core.lang.Dict;
 import cn.hutool.setting.yaml.YamlUtil;
+import com.example.generator.core.CodeGenerator;
 import com.example.generator.core.config.ExcludeColumnConfig;
 import com.example.generator.core.config.GlobalConfig;
 import com.example.generator.core.config.PackageConfig;
-import com.example.generator.core.CodeGenerator;
 
 import java.nio.file.Paths;
 import java.util.Map;
@@ -25,6 +25,7 @@ public class MyBatisCodeGenerator {
         String url = String.valueOf(dataSourceConfig.get("url"));
         String username = String.valueOf(dataSourceConfig.get("username"));
         String password = String.valueOf(dataSourceConfig.get("password"));
+
         CodeGenerator.create(url, username, password)
                 .globalConfig(
                         GlobalConfig.builder()
@@ -49,7 +50,6 @@ public class MyBatisCodeGenerator {
 
 
     }
-
 
 }
 

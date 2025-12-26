@@ -1,0 +1,188 @@
+package ${controllerPackage};
+
+import cn.hutool.core.date.DateUtil;
+import com.alibaba.excel.context.AnalysisContext;
+import com.alibaba.excel.event.AnalysisEventListener;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import ${parentPackage}.annotation.AuthCheck;
+import ${parentPackage}.common.BaseResponse;
+import ${parentPackage}.common.DeleteRequest;
+import ${parentPackage}.common.PageResponse;
+import ${parentPackage}.common.ResultUtils;
+import ${parentPackage}.constant.CommonConstant;
+import ${parentPackage}.exception.BusinessException;
+import ${parentPackage}.exception.ErrorCode;
+import ${parentPackage}.exception.ThrowUtils;
+import ${parentPackage}.manager.ExcelManager;
+import ${dtoPackage}.${className}AddRequest;
+import ${dtoPackage}.${className}QueryRequest;
+import ${dtoPackage}.${className}UpdateRequest;
+import ${entityPackage}.${className};
+import ${parentPackage}.model.enums.DictUserRole;
+import ${voPackage}.${className}VO;
+import ${servicePackage}.${className}Service;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+${"/**"}
+${" * ${classComment}接口"}
+${" */"}
+@Slf4j
+@RestController
+@RequestMapping("/${variableName}")
+@AuthCheck(mustRole = DictUserRole.USER)
+public class ${className}Controller {
+
+    @Resource
+    private ${className}Service ${variableName}Service;
+    
+    @Resource
+    private ExcelManager excelManager;
+
+    // region data 增删改查
+
+    /**
+     * 创建${classComment}
+     */
+    @PostMapping("/add")
+    public BaseResponse${"<Long>"} add${className}(@RequestBody ${className}AddRequest ${variableName}AddRequest) {
+        ${className} ${variableName} = new ${className}();
+        BeanUtils.copyProperties(${variableName}AddRequest, ${variableName});
+        // 1.数据校验
+        ${variableName}Service.valid${className}(${variableName}, true);
+        boolean result = ${variableName}Service.save(${variableName});
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(${variableName}.getId());
+    }
+
+    /**
+     * 删除${classComment}
+     */
+    @PostMapping("/delete")
+    public BaseResponse${"<Boolean>"} delete${className}(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
+        if (deleteRequest.getId() == null || deleteRequest.getId() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        long id = deleteRequest.getId();
+        boolean result = ${variableName}Service.removeById(id);
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(true);
+    }
+
+    /**
+     * 更新${classComment}
+     */
+    @PostMapping("/update")
+    public BaseResponse${"<Boolean>"} update${className}(@RequestBody ${className}UpdateRequest ${variableName}UpdateRequest) {
+        if (${variableName}UpdateRequest.getId() == null || ${variableName}UpdateRequest.getId() <= 0) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        ${className} ${variableName} = new ${className}();
+        BeanUtils.copyProperties(${variableName}UpdateRequest, ${variableName});
+        // 1. 校验参数
+        ${variableName}Service.valid${className}(${variableName}, false);
+        // 2. 判断是否存在
+        long id = ${variableName}UpdateRequest.getId();
+        ${className} old${className} = ${variableName}Service.getById(id);
+        ThrowUtils.throwIf(old${className} == null, ErrorCode.NOT_FOUND_ERROR);
+        boolean result = ${variableName}Service.updateById(${variableName});
+        ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
+        return ResultUtils.success(true);
+    }
+
+    /**
+     * 根据 id 获取${classComment}
+     */
+    @GetMapping("/get/vo")
+    public BaseResponse${"<"}${className}VO${">"} get${className}VO(long id) {
+        ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
+        ${className} ${variableName} = ${variableName}Service.getById(id);
+        ThrowUtils.throwIf(${variableName} == null, ErrorCode.NOT_FOUND_ERROR);
+        return ResultUtils.success(${variableName}Service.to${className}VO(${variableName}));
+    }
+
+    /**
+    * 获取${classComment}列表
+    */
+    @PostMapping("/list/vo")
+    @AuthCheck(mustRole = DictUserRole.ADMIN)
+    public BaseResponse${"<List<"}${className}VO${">>"} list${className}VO(@RequestBody ${className}QueryRequest ${variableName}QueryRequest) {
+        Long size = ${variableName}QueryRequest.getSize();
+        QueryWrapper<${className}> queryWrapper = ${variableName}Service.buildQueryWrapper(${variableName}QueryRequest);
+        if (size != null && size > 0) {
+            queryWrapper.lambda().last(String.format(" limit %d ", size));
+        }
+        List<${className}> ${variableName}List = ${variableName}Service.list(queryWrapper);
+        List<${className}VO> ${variableName}VOList = ${variableName}List.stream().map(${variableName}Service::to${className}VO).collect(Collectors.toList());
+        return ResultUtils.success(${variableName}VOList);
+    }
+
+    /**
+     * 分页获取${classComment}
+     */
+    @PostMapping("/page/vo")
+    public BaseResponse${"<PageResponse<"}${className}VO${">>"} page${className}VO(@RequestBody ${className}QueryRequest ${variableName}QueryRequest) {
+        long current = Optional.ofNullable(${variableName}QueryRequest.getCurrent()).orElse(CommonConstant.DEFAULT_CURRENT_PAGE);
+        long size = Optional.ofNullable(${variableName}QueryRequest.getSize()).orElse(CommonConstant.DEFAULT_PAGE_SIZE);
+        // 校验参数和限制爬虫
+        ThrowUtils.throwIf(current <= 0 || size <= 0 || size > CommonConstant.USER_PAGE_SIZE_LIMIT, ErrorCode.PARAMS_ERROR);
+        Page<${className}> ${variableName}Page = ${variableName}Service.page(new Page<>(current, size), ${variableName}Service.buildQueryWrapper(${variableName}QueryRequest));
+        List<${className}VO> ${variableName}VOList = ${variableName}Page.getRecords().stream().map(${variableName}Service::to${className}VO).collect(Collectors.toList());
+        PageResponse<${className}VO> ${variableName}VOPageResponses = PageResponse.of(current, size, ${variableName}Page.getTotal(), ${variableName}VOList);
+        return ResultUtils.success(${variableName}VOPageResponses);
+    }
+
+    // endregion
+
+    // region excel 导入导出
+
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public BaseResponse<Boolean> import${className}(@RequestParam("file") MultipartFile multipartFile) {
+        // 导入监听
+        AnalysisEventListener<${className}VO> ${variableName}VOBaseExcelListener = new AnalysisEventListener<>() {
+
+            private final List<${className}> ${variableName}List = new ArrayList<>();
+
+            @Override
+            public void invoke(${className}VO ${variableName}VO, AnalysisContext analysisContext) {
+                ${className} ${variableName} = new ${className}();
+                BeanUtils.copyProperties(${variableName}VO, ${variableName});
+                ${variableName}List.add(${variableName});
+            }
+
+            @Override
+            public void doAfterAllAnalysed(AnalysisContext analysisContext) {
+                ${variableName}Service.saveBatch(${variableName}List);
+            }
+        };
+        // 导入数据
+        excelManager.importData(multipartFile, ${className}VO.class, ${variableName}VOBaseExcelListener);
+        return ResultUtils.success(true);
+    }
+
+    @PostMapping("/export")
+    @AuthCheck(mustRole = DictUserRole.ADMIN)
+    public void export${className}(@RequestBody ${className}QueryRequest ${variableName}QueryRequest, HttpServletResponse response) {
+        QueryWrapper<${className}> queryWrapper = ${variableName}Service.buildQueryWrapper(${variableName}QueryRequest);
+        List<${className}> ${variableName}List = ${variableName}Service.list(queryWrapper);
+        List<${className}VO> ${variableName}VOList = ${variableName}List.stream().map(${variableName}Service::to${className}VO).collect(Collectors.toList());
+        String fileName = "${classComment}列表_" + DateUtil.formatDate(new Date());
+        excelManager.exportData(fileName, ${className}VO.class, ${variableName}VOList, response);
+    }
+
+    // endregion
+
+}

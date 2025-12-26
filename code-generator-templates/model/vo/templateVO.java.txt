@@ -1,0 +1,37 @@
+package ${voPackage};
+
+import com.alibaba.excel.annotation.ExcelIgnore;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
+import com.alibaba.excel.annotation.write.style.ColumnWidth;
+import com.alibaba.excel.annotation.write.style.ContentRowHeight;
+import lombok.Data;
+
+import java.io.Serializable;
+<#list importPackageList as importPackage>import ${importPackage};${"\n"}</#list>
+${"/**"}
+${" * ${classComment}视图"}
+${" */"}
+@Data
+@ContentRowHeight(64)
+@ColumnWidth(32)
+public class ${className}VO implements Serializable {
+
+${"\tprivate static final long serialVersionUID = 1L;"}
+
+<#list voFieldList as field>
+    ${"/**"}
+    ${" * ${field.comment}"}
+    ${" */"}
+    <#if field.primaryKey!false>
+    @ExcelIgnore
+    <#else>
+    @ExcelProperty(value = "${field.name}")
+    </#if >
+    <#if field.javaType == "LocalDateTime">
+    @DateTimeFormat("yyyy-MM-dd HH:mm:ss")
+    </#if >
+    private ${field.javaType} ${field.name};
+
+</#list>
+}

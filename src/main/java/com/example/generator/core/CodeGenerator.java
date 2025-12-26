@@ -154,9 +154,9 @@ public class CodeGenerator {
                     .classComment(tableComment)
                     .fieldList(new ArrayList<>())
                     .addFieldList(new ArrayList<>())
-                    .updatefieldList(new ArrayList<>())
-                    .queryfieldList(new ArrayList<>())
-                    .vofieldList(new ArrayList<>())
+                    .updateFieldList(new ArrayList<>())
+                    .queryFieldList(new ArrayList<>())
+                    .voFieldList(new ArrayList<>())
                     .importPackageList(new HashSet<>())
                     .parentPackage(parent)
                     .controllerPackage(parent + "." + controller)
@@ -205,13 +205,13 @@ public class CodeGenerator {
                         dataModel.getAddFieldList().add(field);
                     }
                     if (!updateExcludes.contains(columnName)) {
-                        dataModel.getUpdatefieldList().add(field);
+                        dataModel.getUpdateFieldList().add(field);
                     }
                     if (!queryExcludes.contains(columnName)) {
-                        dataModel.getQueryfieldList().add(field);
+                        dataModel.getQueryFieldList().add(field);
                     }
                     if (!voExcludes.contains(columnName)) {
-                        dataModel.getVofieldList().add(field);
+                        dataModel.getVoFieldList().add(field);
                     }
                 }
             }
@@ -226,7 +226,7 @@ public class CodeGenerator {
         try {
             String outputParentPath = this.globalConfig.getOutputDir();
             String fileName = Paths.get(templatePath).getFileName().toString()
-                    .replaceFirst(".ftl", "")
+                    .replaceFirst(".txt", "")
                     .replaceFirst("template", dataModel.getClassName());
             String outputPath = Paths.get(outputParentPath, ".generator", ConverterUtil.packageToFilePath(packagePath), fileName).toString();
             freeMarkerManager.doGenerate(templatePath, outputPath, dataModel);
