@@ -3,6 +3,7 @@ package com.example.springbootinit.model.dto.user;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * 用户创建请求
@@ -41,5 +42,10 @@ public class UserAddRequest implements Serializable {
      * 用户角色: user, admin
      */
     private String userRole;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
 
 }

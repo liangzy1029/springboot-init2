@@ -27,6 +27,6 @@ create table if not exists `user`
 -- 插入数据
 INSERT INTO `user` (id, userAccount, userPassword, userName, userAvatar, userProfile, userRole, editTime, createTime,
                     updateTime, isDelete)
-VALUES (310477217501061120, 'yuange', '3d9f25f9f4c6f20c94ae8857bf899a8a', '远哥', '', '我是站长', 'admin',
+VALUES (2003902233649721355, 'yuange', '3d9f25f9f4c6f20c94ae8857bf899a8a', '远哥', '', '我是站长', 'admin',
         '2025-01-01 00:00:00', '2025-01-01 00:00:00', '2025-01-01 00:00:00', 0);
 

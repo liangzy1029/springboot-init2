@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StopWatch;
 import org.springframework.web.context.request.RequestAttributes;
@@ -17,9 +18,10 @@ import java.util.UUID;
 /**
  * 请求响应日志 AOP
  **/
-@Aspect
-@Component
 @Slf4j
+@Aspect
+@Order(1)
+@Component
 public class LogInterceptor {
 
     /**

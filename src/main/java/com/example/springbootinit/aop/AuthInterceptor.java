@@ -8,14 +8,13 @@ import com.example.springbootinit.model.entity.User;
 import com.example.springbootinit.model.enums.DictUserRole;
 import com.example.springbootinit.service.UserService;
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.lang.reflect.Method;
 
@@ -23,7 +22,9 @@ import java.lang.reflect.Method;
 /**
  * 权限校验 AOP
  */
+@Slf4j
 @Aspect
+@Order(1)
 @Component
 public class AuthInterceptor {
 
@@ -38,6 +39,7 @@ public class AuthInterceptor {
      */
     @Around("execution(* com.example.springbootinit.controller..*(..))")
     public Object doInterceptor(ProceedingJoinPoint joinPoint) throws Throwable {
+        log.info("AOP 权限校验");
         // 1. 获取方法签名和目标方法
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method targetMethod = signature.getMethod();
@@ -47,15 +49,10 @@ public class AuthInterceptor {
         AuthCheck classAuthCheck = targetMethod.getDeclaringClass().getAnnotation(AuthCheck.class);
         AuthCheck effectiveAuthCheck = methodAuthCheck != null ? methodAuthCheck : classAuthCheck;
 
-        // 3. 无任何权限注解，直接拒绝访问
-        if (effectiveAuthCheck == null) {
-            throw new BusinessException(ErrorCode.NO_AUTH_ERROR);
-        }
-
-        // 4. 执行权限校验（校验不通过会直接抛异常）
+        // 3. 执行权限校验（校验不通过会直接抛异常）
         checkAuth(effectiveAuthCheck);
 
-        // 5. 校验通过，执行原方法
+        // 4. 校验通过，执行原方法
         return joinPoint.proceed();
     }
 
@@ -63,8 +60,8 @@ public class AuthInterceptor {
      * 核心权限校验逻辑（校验不通过直接抛异常）
      */
     private void checkAuth(AuthCheck authCheck) {
-        boolean mustLogin = authCheck.mustLogin();
-        DictUserRole mustRoleEnum = authCheck.mustRole();
+        boolean mustLogin = authCheck == null || authCheck.mustLogin();
+        DictUserRole mustRoleEnum = authCheck == null ? DictUserRole.ADMIN : authCheck.mustRole();
 
         // 1. 无需登录，直接放行
         if (!mustLogin) {
@@ -72,8 +69,7 @@ public class AuthInterceptor {
         }
 
         // 2. 必须登录：获取当前登录用户
-        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
-        User loginUser = userService.getLoginUser(request);
+        User loginUser = userService.getLoginUser();
         if (loginUser == null) {
             throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
         }

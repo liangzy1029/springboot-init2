@@ -55,7 +55,6 @@ public class User implements Serializable {
     /**
      * 编辑时间
      */
-    @TableField(exist = false)
     private LocalDateTime editTime;
 
     /**

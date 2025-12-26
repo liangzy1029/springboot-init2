@@ -2,7 +2,7 @@ spring:
   application:
     name: springboot-init
   profiles:
-    # todo 修改运行时的配置文件
+    # TODO 修改运行时的配置文件
     active: prod
   # 数据库配置
   datasource:
@@ -12,8 +12,8 @@ spring:
     password: 123456
   # session 配置
   session:
-    # todo 想使用 redis 分布式 session 时，需要配置为 redis 关闭 none
-    store-type: redis
+    # TODO 想使用 redis 分布式 session 时，需要配置为 redis 关闭 none
+    store-type: none
     # session 30 天过期
     timeout: 2592000
   # Redis 配置
@@ -29,8 +29,8 @@ spring:
       # 大小限制
       max-file-size: 10MB
   jackson:
+    time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss
-    time-zone: Asia/Shanghai
 server:
   port: 8123
   servlet:

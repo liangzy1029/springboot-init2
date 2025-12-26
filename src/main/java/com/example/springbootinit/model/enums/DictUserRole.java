@@ -40,5 +40,4 @@ public enum DictUserRole implements DictStrEnum {
         return DictStrEnum.getEnumByText(DictUserRole.class, text);
     }
 
-
 }

@@ -1,4 +1,4 @@
-package com.example.springbootinit.constants;
+package com.example.springbootinit.constant;
 
 /**
  * 用户常量
@@ -10,7 +10,7 @@ public interface UserConstant {
      */
     String USER_LOGIN_STATE = "user_login";
 
-    //  region 权限
+    //  region user 权限
 
     /**
      * 默认角色
@@ -24,6 +24,9 @@ public interface UserConstant {
 
     // endregion
 
+    /**
+     * TODO 系统默认密码
+     */
     String DEFAULT_PASSWORD = "12345678";
 
 }

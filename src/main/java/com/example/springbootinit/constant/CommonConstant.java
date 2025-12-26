@@ -1,4 +1,4 @@
-package com.example.springbootinit.constants;
+package com.example.springbootinit.constant;
 
 /**
  * 通用常量
@@ -14,6 +14,16 @@ public interface CommonConstant {
      * 降序
      */
     String SORT_ORDER_DESC = "descend";
+
+    /**
+     * 默认查询当前页
+     */
+    Long DEFAULT_CURRENT_PAGE = 1L;
+
+    /**
+     * 默认每页查询大小
+     */
+    Long DEFAULT_PAGE_SIZE = 10L;
 
     /**
      * 用户查询每页大小限制

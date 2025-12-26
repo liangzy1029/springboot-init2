@@ -2,11 +2,11 @@ package com.example.springbootinit;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
-// todo 需使用 redis，请去掉
-// @SpringBootApplication(exclude = {RedisAutoConfiguration.class})
-@SpringBootApplication
+// TODO 如果需要使用 redis，请去掉排除 RedisAutoConfiguration
+@SpringBootApplication(exclude = {RedisAutoConfiguration.class})
 @EnableAspectJAutoProxy(proxyTargetClass = true, exposeProxy = true)
 public class MainApplication {
 

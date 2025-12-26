@@ -6,10 +6,9 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.example.springbootinit.constants.CommonConstant;
-import com.example.springbootinit.constants.UserConstant;
+import com.example.springbootinit.constant.CommonConstant;
+import com.example.springbootinit.constant.UserConstant;
 import com.example.springbootinit.exception.BusinessException;
 import com.example.springbootinit.exception.ErrorCode;
 import com.example.springbootinit.exception.ThrowUtils;
@@ -17,24 +16,24 @@ import com.example.springbootinit.mapper.UserMapper;
 import com.example.springbootinit.model.dto.user.UserQueryRequest;
 import com.example.springbootinit.model.entity.User;
 import com.example.springbootinit.model.enums.DictUserRole;
-import com.example.springbootinit.model.vo.LoginUserVO;
 import com.example.springbootinit.model.vo.UserVO;
 import com.example.springbootinit.service.UserService;
+import com.example.springbootinit.utils.SqlUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.stream.Collectors;
 
-import static com.example.springbootinit.constants.UserConstant.USER_LOGIN_STATE;
+import static com.example.springbootinit.constant.UserConstant.USER_LOGIN_STATE;
 
 /**
  * 用户服务实现
@@ -52,21 +51,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public long addUser(User user) {
+        String userAccount = user.getUserAccount();
         String userName = user.getUserName();
         String userPassword = user.getUserPassword();
         // 1.填充默认值、去除前后空格
-        user.setUserName(StrUtil.isBlank(userName) ? RandomUtil.randomString(10) : userName.trim());
+        user.setUserAccount(StrUtil.isBlank(userAccount) ? null : userAccount.trim());
         String encryptPassword = StrUtil.isBlank(userPassword) ? this.getEncryptPassword(UserConstant.DEFAULT_PASSWORD) : this.getEncryptPassword(userPassword.trim());
         user.setUserPassword(encryptPassword);
+        user.setUserName(StrUtil.isBlank(userName) ? RandomUtil.randomString(10) : userName.trim());
         // 2.校验参数
         this.validUser(user, true);
-        String userAccountWithTrim = user.getUserAccount().trim();
-        user.setUserAccount(userAccountWithTrim);
+        userAccount = user.getUserAccount();
         try {
             // 当前是否存在批量操作
             addReadLock.lock();
-            synchronized (userAccountWithTrim.intern()) {
-                long count = this.count(Wrappers.lambdaQuery(User.class).eq(User::getUserAccount, userAccountWithTrim));
+            synchronized (userAccount.intern()) {
+                long count = this.count(Wrappers.lambdaQuery(User.class).eq(User::getUserAccount, userAccount));
                 if (count > 0) {
                     throw new BusinessException(ErrorCode.PARAMS_ERROR, "账号重复");
                 }
@@ -80,25 +80,21 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public void importAddUsers(List<User> userList, Map<String, Integer> AccountRowMap) {
+    public void importUsers(List<User> userList, Map<String, Integer> AccountRowMap) {
         List<String> accountList = userList.stream().map(User::getUserAccount).toList();
         try {
             addWriteLock.lock();
-            List<String> existAccountList = new LambdaQueryChainWrapper<>(this.getBaseMapper())
-                    .in(User::getUserAccount, accountList)
-                    .list()
-                    .stream()
-                    .map(User::getUserAccount)
-                    .toList();
-            if (CollUtil.isNotEmpty(existAccountList)) {
+            LambdaQueryWrapper<User> queryWrapper = Wrappers.lambdaQuery(User.class).in(User::getUserAccount, accountList);
+            List<User> existUserList = this.getBaseMapper().selectList(queryWrapper);
+            if (CollUtil.isNotEmpty(existUserList)) {
                 StringBuilder sb = new StringBuilder();
-                AccountRowMap.forEach((k, v) -> {
-                    if (existAccountList.contains(k)) {
-                        sb.append("、").append(v);
+                existUserList.forEach(user -> {
+                    if (AccountRowMap.containsKey(user.getUserAccount())) {
+                        sb.append("、").append(AccountRowMap.get(user.getUserAccount()));
                     }
                 });
-                String message = sb.toString().replaceFirst("、", "");
-                throw new BusinessException(ErrorCode.OPERATION_ERROR, String.format("账号已在系统中存在，请检查 %s 行", message));
+                String errorMessage = sb.toString().replaceFirst("、", "");
+                throw new BusinessException(ErrorCode.OPERATION_ERROR, String.format("账号已在系统中存在，请检查 %s 行", errorMessage));
             }
             this.baseMapper.insert(userList);
         } finally {
@@ -152,7 +148,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public LoginUserVO userLogin(String userAccount, String userPassword, HttpServletRequest request) {
+    public UserVO userLogin(String userAccount, String userPassword) {
         // 1.校验
         if (StrUtil.hasBlank(userAccount, userPassword)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "参数为空");
@@ -175,13 +171,22 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(ErrorCode.PARAMS_ERROR, "用户不存在或密码错误");
         }
         // 4. 如果用户存在，记录用户的登录态
-        request.getSession().setAttribute(USER_LOGIN_STATE, user);
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
+            request.getSession().setAttribute(USER_LOGIN_STATE, user);
+        }
         // 5. 返回脱敏的用户信息
-        return this.getLoginUserVO(user);
+        return this.toUserVO(user);
     }
 
     @Override
-    public boolean userLogout(HttpServletRequest request) {
+    public boolean userLogout() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            return true;
+        }
+        HttpServletRequest request = attributes.getRequest();
         // 先判断用户是否登录
         Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
         if (userObj == null) {
@@ -200,7 +205,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public User getLoginUser(HttpServletRequest request) {
+    public User getLoginUser() {
+        // 获取当前请求上下文
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN_ERROR);
+        }
+        // 从上下文中获取 HttpServletRequest 实例
+        HttpServletRequest request = attributes.getRequest();
         // 先判断是否已登录
         Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
         User currentUser = (User) userObj;
@@ -217,46 +229,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public LoginUserVO getLoginUserVO(User user) {
-        if (user == null) {
-            return null;
-        }
-        LoginUserVO loginUserVO = new LoginUserVO();
-        BeanUtils.copyProperties(user, loginUserVO);
-        return loginUserVO;
-    }
-
-    @Override
-    public boolean isAdmin(HttpServletRequest request) {
-        Object userObj = request.getSession().getAttribute(USER_LOGIN_STATE);
-        User user = (User) userObj;
-        return isAdmin(user);
-    }
-
-    @Override
-    public boolean isAdmin(User user) {
-        return user != null && DictUserRole.ADMIN.getValue().equals(user.getUserRole());
-    }
-
-    @Override
-    public UserVO getUserVO(User user) {
-        if (user == null) {
-            return null;
-        }
-        UserVO userVO = new UserVO();
-        BeanUtils.copyProperties(user, userVO);
-        return userVO;
-    }
-
-    @Override
-    public List<UserVO> getUserVOList(List<User> userList) {
-        if (CollUtil.isEmpty(userList)) {
-            return new ArrayList<>();
-        }
-        return userList.stream().map(this::getUserVO).collect(Collectors.toList());
-    }
-
-    @Override
     public void validUser(User user, boolean add) {
         ThrowUtils.throwIf(user == null, ErrorCode.PARAMS_ERROR);
         // 1.从对象中取值
@@ -268,10 +240,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (add) {
             ThrowUtils.throwIf(StrUtil.isBlank(userAccount), ErrorCode.PARAMS_ERROR, "用户账号不能为空");
             ThrowUtils.throwIf(StrUtil.isBlank(userPassword), ErrorCode.PARAMS_ERROR, "用户密码不能为空");
+            ThrowUtils.throwIf(StrUtil.isBlank(userRole), ErrorCode.PARAMS_ERROR, "用户角色不能为空");
         }
         // 添加、更新，都会校验
-        DictUserRole dictUserRole = DictUserRole.getEnumByValue(userRole);
-        ThrowUtils.throwIf(dictUserRole == null, ErrorCode.PARAMS_ERROR, "用户角色错误");
+        if (StrUtil.isNotBlank(userAccount) && userAccount.length() < 4) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "账号长度不少于 4 位");
+        }
+        if (StrUtil.isNotBlank(userPassword) && userPassword.length() < 8) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "密码长度不少于 8 位");
+        }
+        if (StrUtil.isNotBlank(userRole)) {
+            DictUserRole dictUserRole = DictUserRole.getEnumByValue(userRole);
+            ThrowUtils.throwIf(dictUserRole == null, ErrorCode.PARAMS_ERROR, "用户角色错误");
+        }
     }
 
     @Override
@@ -286,7 +267,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         String userRole = userQueryRequest.getUserRole();
         String sortField = userQueryRequest.getSortField();
         String sortOrder = userQueryRequest.getSortOrder();
-
+        // 1. 参数校验
+        ThrowUtils.throwIf(SqlUtils.validSortField(sortField), ErrorCode.PARAMS_ERROR, "参数非法");
+        ThrowUtils.throwIf(id != null && id <= 0, ErrorCode.PARAMS_ERROR, "参数非法");
+        // 2. 封装条件
         return Wrappers.query(User.class)
                 .eq(id != null, "id", id)
                 .like(StrUtil.isNotBlank(userAccount), "userAccount", userAccount)
@@ -294,6 +278,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .eq(StrUtil.isNotBlank(userRole), "userRole", userRole)
                 .like(StrUtil.isNotBlank(userProfile), "userProfile", userProfile)
                 .orderBy(StrUtil.isNotBlank(sortField), sortOrder.equals(CommonConstant.SORT_ORDER_ASC), sortField);
+    }
+
+    @Override
+    public UserVO toUserVO(User user) {
+        if (user == null) {
+            return null;
+        }
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
+        return userVO;
     }
 
 }

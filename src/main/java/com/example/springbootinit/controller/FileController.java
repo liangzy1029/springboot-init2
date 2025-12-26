@@ -1,19 +1,15 @@
 package com.example.springbootinit.controller;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.UUID;
 import com.example.springbootinit.annotation.AuthCheck;
 import com.example.springbootinit.common.BaseResponse;
 import com.example.springbootinit.common.ResultUtils;
-import com.example.springbootinit.constants.FileConstant;
 import com.example.springbootinit.exception.BusinessException;
 import com.example.springbootinit.exception.ErrorCode;
+import com.example.springbootinit.manager.FileManager;
 import com.example.springbootinit.model.dto.file.UploadFileRequest;
-import com.example.springbootinit.model.entity.User;
 import com.example.springbootinit.model.enums.DictFileUploadBiz;
 import com.example.springbootinit.model.enums.DictUserRole;
-import com.example.springbootinit.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -23,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.util.Arrays;
 
 @Slf4j
@@ -32,7 +27,7 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class FileController {
 
-    private final UserService userService;
+    private final FileManager fileManager;
 
     /**
      * 文件上传
@@ -43,9 +38,7 @@ public class FileController {
      */
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @AuthCheck(mustRole = DictUserRole.USER)
-    public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile,
-                                           UploadFileRequest uploadFileRequest,
-                                           HttpServletRequest request) {
+    public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile, UploadFileRequest uploadFileRequest) {
         String biz = uploadFileRequest.getBiz();
         DictFileUploadBiz dictFileUploadBiz = DictFileUploadBiz.getEnumByValue(biz);
         if (dictFileUploadBiz == null) {
@@ -53,22 +46,8 @@ public class FileController {
         }
         // 校验文件
         validFile(multipartFile, dictFileUploadBiz);
-        User loginUser = userService.getLoginUser(request);
-        // 文件目录：根据业务、用户来划分
-        String filename = UUID.randomUUID().toString(true) + "." + FileUtil.getSuffix(multipartFile.getOriginalFilename());
-        String filepath = String.format("/%s/%s/%s", dictFileUploadBiz.getValue(), loginUser.getId(), filename);
-        File file = null;
-        try {
-            // 上传文件
-            file = new File(FileConstant.SYSTEM_FILE_ROOT_DIR, filepath);
-            FileUtil.mkdir(file.getParentFile());
-            multipartFile.transferTo(file);
-            // 返回可访问地址
-            return ResultUtils.success(filepath);
-        } catch (Exception e) {
-            log.error("file upload error, filepath = {}", filepath, e);
-            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "上传失败");
-        }
+        String filepath = fileManager.uploadFile(multipartFile, dictFileUploadBiz);
+        return ResultUtils.success(filepath);
     }
 
     /**

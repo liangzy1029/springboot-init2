@@ -5,6 +5,10 @@ package com.example.springbootinit.exception;
  */
 public class ThrowUtils {
 
+    private ThrowUtils() {
+        throw new UnsupportedOperationException("工具类不允许实例化");
+    }
+
     /**
      * 条件成立则抛异常
      *
