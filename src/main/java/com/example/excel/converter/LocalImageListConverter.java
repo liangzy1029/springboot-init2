@@ -1,4 +1,4 @@
-package com.example.springbootinit.excel.core.converter;
+package com.example.excel.converter;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
@@ -14,6 +14,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Excel List本地图片转换器
+ */
 public class LocalImageListConverter implements Converter<List<String>> {
 
     // 2. 实现支持的Java类型（读取时转换为String）

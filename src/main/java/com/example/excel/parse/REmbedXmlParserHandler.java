@@ -1,5 +1,6 @@
-package com.example.springbootinit.excel.core.parse;
+package com.example.excel.parse;
 
+import com.example.excel.model.EmbedExcelImage;
 import lombok.Getter;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
@@ -10,7 +11,7 @@ import java.util.Map;
 public class REmbedXmlParserHandler extends DefaultHandler {
 
     @Getter
-    private final Map<String, DispimgExcelImage> dispimgExcelImageMap;
+    private final Map<String, EmbedExcelImage> embedExcelImageMap;
 
     private String xdrPic;
     private String xdrNvPicPr;
@@ -20,8 +21,8 @@ public class REmbedXmlParserHandler extends DefaultHandler {
     private String currentREmbed;
 
 
-    public REmbedXmlParserHandler(Map<String, DispimgExcelImage> dispimgExcelImageMap) {
-        this.dispimgExcelImageMap = dispimgExcelImageMap;
+    public REmbedXmlParserHandler(Map<String, EmbedExcelImage> embedExcelImageMap) {
+        this.embedExcelImageMap = embedExcelImageMap;
     }
 
 
@@ -49,11 +50,11 @@ public class REmbedXmlParserHandler extends DefaultHandler {
     @Override
     public void endElement(String uri, String localName, String qName) throws SAXException {
         if ("xdr:pic".equals(qName)) {
-            if (currentDispimgId != null && currentREmbed != null && dispimgExcelImageMap.containsKey(currentDispimgId)) {
-                DispimgExcelImage dispimgExcelImage = dispimgExcelImageMap.get(currentDispimgId);
-                if (dispimgExcelImage != null) {
-                    dispimgExcelImage.setDispimgId(currentDispimgId);
-                    dispimgExcelImage.setREmbed(currentREmbed);
+            if (currentDispimgId != null && currentREmbed != null && embedExcelImageMap.containsKey(currentDispimgId)) {
+                EmbedExcelImage emBedExcelImage = embedExcelImageMap.get(currentDispimgId);
+                if (emBedExcelImage != null) {
+                    emBedExcelImage.setDispimgId(currentDispimgId);
+                    emBedExcelImage.setREmbed(currentREmbed);
                 }
             }
             xdrPic = null;

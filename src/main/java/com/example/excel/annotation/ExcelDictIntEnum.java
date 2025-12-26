@@ -1,6 +1,6 @@
-package com.example.springbootinit.annotation;
+package com.example.excel.annotation;
 
-import com.example.springbootinit.model.enums.DictStrEnum;
+import com.example.springbootinit.model.enums.DictIntEnum;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -9,8 +9,8 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ExcelDictStrEnum {
+public @interface ExcelDictIntEnum {
 
-    Class<? extends DictStrEnum> value();
+    Class<? extends DictIntEnum> value();
 
 }

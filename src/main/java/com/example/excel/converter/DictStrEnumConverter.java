@@ -1,4 +1,4 @@
-package com.example.springbootinit.excel.core.converter;
+package com.example.excel.converter;
 
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.converters.Converter;
@@ -7,9 +7,12 @@ import com.alibaba.excel.metadata.GlobalConfiguration;
 import com.alibaba.excel.metadata.data.ReadCellData;
 import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
-import com.example.springbootinit.annotation.ExcelDictStrEnum;
+import com.example.excel.annotation.ExcelDictStrEnum;
 import com.example.springbootinit.model.enums.DictStrEnum;
 
+/**
+ * Excel 字典数据转换
+ */
 public class DictStrEnumConverter implements Converter<String> {
 
     @Override
@@ -25,10 +28,10 @@ public class DictStrEnumConverter implements Converter<String> {
     @Override
     public String convertToJavaData(ReadCellData<?> cellData, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) throws Exception {
         String value = cellData.getStringValue();
-        if (StrUtil.isBlank(value)) {
+        ExcelDictStrEnum excelDictStrEnum = contentProperty.getField().getAnnotation(ExcelDictStrEnum.class);
+        if (StrUtil.isBlank(value) || excelDictStrEnum == null) {
             return null;
         }
-        ExcelDictStrEnum excelDictStrEnum = contentProperty.getField().getAnnotation(ExcelDictStrEnum.class);
         Class<? extends DictStrEnum> dictStrEnumClass = excelDictStrEnum.value();
         DictStrEnum dictStrEnum = DictStrEnum.getEnumByText(dictStrEnumClass, value);
         return dictStrEnum == null ? null : dictStrEnum.getValue();
@@ -37,13 +40,13 @@ public class DictStrEnumConverter implements Converter<String> {
     @Override
     public WriteCellData<?> convertToExcelData(String value, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) throws Exception {
         WriteCellData<String> writeCellData = new WriteCellData<>();
-        if (StrUtil.isBlank(value)) {
+        ExcelDictStrEnum excelDictStrEnum = contentProperty.getField().getAnnotation(ExcelDictStrEnum.class);
+        if (StrUtil.isBlank(value) || excelDictStrEnum == null) {
             return writeCellData;
         }
-        ExcelDictStrEnum excelDictStrEnum = contentProperty.getField().getAnnotation(ExcelDictStrEnum.class);
         Class<? extends DictStrEnum> dictStrEnumClass = excelDictStrEnum.value();
         DictStrEnum dictStrEnum = DictStrEnum.getEnumByValue(dictStrEnumClass, value);
-        String enumText =  dictStrEnum == null ? "" : dictStrEnum.getText();
+        String enumText = dictStrEnum == null ? "" : dictStrEnum.getText();
         writeCellData.setType(CellDataTypeEnum.STRING);
         writeCellData.setStringValue(enumText);
         return writeCellData;

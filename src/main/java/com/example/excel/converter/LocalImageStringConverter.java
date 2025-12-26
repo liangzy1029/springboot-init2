@@ -1,4 +1,4 @@
-package com.example.springbootinit.excel.core.converter;
+package com.example.excel.converter;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
@@ -9,15 +9,14 @@ import com.alibaba.excel.metadata.data.ImageData;
 import com.alibaba.excel.metadata.data.ReadCellData;
 import com.alibaba.excel.metadata.data.WriteCellData;
 import com.alibaba.excel.metadata.property.ExcelContentProperty;
-import com.example.springbootinit.exception.BusinessException;
-import com.example.springbootinit.exception.ErrorCode;
-import lombok.extern.slf4j.Slf4j;
 
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-@Slf4j
+/**
+ * Excel String本地图片转换器
+ */
 public class LocalImageStringConverter implements Converter<String> {
 
     // 实现支持的Java类型（读取时转换为String）
@@ -51,15 +50,9 @@ public class LocalImageStringConverter implements Converter<String> {
         ImageData imageData = new ImageData();
         imageData.setImageType(ImageData.ImageType.PICTURE_TYPE_PNG);
         // 从本地获取图片
-        try {
-            byte[] imageBytes = FileUtil.readBytes(Paths.get(value).toString());
-            imageData.setImage(imageBytes);
-            imageDataList.add(imageData);
-        } catch (Exception e) {
-            log.error("图片加载失败，图片路径：{}", value);
-            throw new BusinessException(ErrorCode.OPERATION_ERROR, "图片加载失败");
-        }
-
+        byte[] imageBytes = FileUtil.readBytes(Paths.get(value).toString());
+        imageData.setImage(imageBytes);
+        imageDataList.add(imageData);
         return writeCellData;
     }
 

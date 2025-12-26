@@ -1,17 +1,20 @@
-package com.example.springbootinit.excel.core.parse;
+package com.example.excel.parse;
 
+import com.example.excel.model.EmbedExcelImage;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class DispimgImagePathXmlParserHandler extends DefaultHandler {
 
 
-    private final Map<String, DispimgExcelImage> dispimgExcelImageMap;
+    private final Map<String, EmbedExcelImage> dispimgExcelImageMap;
 
     private final String parseRootPath;
 
@@ -20,7 +23,7 @@ public class DispimgImagePathXmlParserHandler extends DefaultHandler {
     private String currentImagePath;
 
 
-    public DispimgImagePathXmlParserHandler(Map<String, DispimgExcelImage> dispimgExcelImageMap, String parseRootPath) {
+    public DispimgImagePathXmlParserHandler(Map<String, EmbedExcelImage> dispimgExcelImageMap, String parseRootPath) {
         this.dispimgExcelImageMap = new HashMap<>(dispimgExcelImageMap.size());
         this.parseRootPath = parseRootPath;
         dispimgExcelImageMap.forEach((k, v) -> {
@@ -30,13 +33,8 @@ public class DispimgImagePathXmlParserHandler extends DefaultHandler {
 
     }
 
-    public Map<String, DispimgExcelImage> getDispimgExcelImageMap() {
-        Map<String, DispimgExcelImage> map = new HashMap<>(this.dispimgExcelImageMap.size());
-        this.dispimgExcelImageMap.forEach((k, v) -> {
-            String newkey = v.getDispimgId();
-            map.put(newkey, v);
-        });
-        return dispimgExcelImageMap;
+    public List<EmbedExcelImage> getEmbedExcelImageList() {
+        return new ArrayList<>(dispimgExcelImageMap.values());
     }
 
     // 遇到元素开始标签时触发
@@ -53,9 +51,9 @@ public class DispimgImagePathXmlParserHandler extends DefaultHandler {
     public void endElement(String uri, String localName, String qName) throws SAXException {
         if ("Relationship".equals(qName)) {
             if (currentImagePath != null && currentREmbed != null) {
-                DispimgExcelImage dispimgExcelImage = dispimgExcelImageMap.get(currentREmbed);
-                if (dispimgExcelImage != null) {
-                    dispimgExcelImage.setImagePath(Paths.get(this.parseRootPath, currentImagePath).toString());
+                EmbedExcelImage emBedExcelImage = dispimgExcelImageMap.get(currentREmbed);
+                if (emBedExcelImage != null) {
+                    emBedExcelImage.setImagePath(Paths.get(this.parseRootPath, currentImagePath).toString());
                 }
             }
         }
